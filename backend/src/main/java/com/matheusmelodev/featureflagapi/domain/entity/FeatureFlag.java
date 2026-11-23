@@ -46,13 +46,13 @@ public class FeatureFlag {
         this.chave = chave;
         this.ativa = ativa;
         this.percentualRollout = percentualRollout;
-        this.usuariosVip = new HashSet<>(usuariosVip);
+        this.usuariosVip = usuariosVip == null ? new HashSet<>() : new HashSet<>(usuariosVip);
     }
 
     public void atualizar(boolean ativa, int percentualRollout, Set<String> usuariosVip) {
         this.ativa = ativa;
         this.percentualRollout = percentualRollout;
-        this.usuariosVip = new HashSet<>(usuariosVip);
+        this.usuariosVip = usuariosVip == null ? new HashSet<>() : new HashSet<>(usuariosVip);
     }
 
     public void alterarAtivacao(boolean ativa) {

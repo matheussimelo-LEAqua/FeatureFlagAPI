@@ -35,5 +35,5 @@ public final class AvaliadorFeatureFlag {
         }
     }
 
-    public record Resultado(boolean habilitada, MotivoAvaliacao motivo, Integer bucket) { }
+    public record Resultado(boolean habilitada, MotivoAvaliacao motivo, Integer bucket) {}
 }

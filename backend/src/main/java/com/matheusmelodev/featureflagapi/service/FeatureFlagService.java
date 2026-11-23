@@ -50,10 +50,12 @@ public class FeatureFlagService {
     @Transactional
     public FeatureFlagResponse atualizar(String chave, FeatureFlagRequest request) {
         FeatureFlag flag = buscarEntidade(chave);
+        if (!chave.equals(request.chave())) {
+            throw new ConflitoDeDadosException("A chave do corpo deve ser igual à chave da URL");
+        }
         String antes = serializar(flag);
-        if (!chave.equals(request.chave())) throw new ConflitoDeDadosException("A chave do corpo deve ser igual à chave da URL");
         flag.atualizar(request.ativa(), request.percentualRollout(), request.usuariosVipOrEmpty());
-        historicoRepository.save(new HistoricoAlteracao(flag, antes, serializar(flag)));
+        registrar(flag, antes);
         return FeatureFlagResponse.from(flag);
     }
 
@@ -69,6 +71,7 @@ public class FeatureFlagService {
     @Transactional
     public void remover(String chave) {
         FeatureFlag flag = buscarEntidade(chave);
+        historicoRepository.deleteByFeatureFlag(flag);
         featureFlagRepository.delete(flag);
     }
 
@@ -90,13 +93,17 @@ public class FeatureFlagService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Feature flag não encontrada: " + chave));
     }
 
-    private void registrar(FeatureFlag flag, String antes) { historicoRepository.save(new HistoricoAlteracao(flag, antes, serializar(flag))); }
+    private void registrar(FeatureFlag flag, String antes) {
+        historicoRepository.save(new HistoricoAlteracao(flag, antes, serializar(flag)));
+    }
 
-    private String serializar(FeatureFlag flag) { return serializar(flag, flag.getChave()); }
-
-    private String serializar(FeatureFlag flag, String chave) {
+    private String serializar(FeatureFlag flag) {
         try {
-            return objectMapper.writeValueAsString(Map.of("chave", chave, "ativa", flag.isAtiva(), "percentualRollout", flag.getPercentualRollout(), "usuariosVip", flag.getUsuariosVip()));
+            return objectMapper.writeValueAsString(Map.of(
+                    "chave", flag.getChave(),
+                    "ativa", flag.isAtiva(),
+                    "percentualRollout", flag.getPercentualRollout(),
+                    "usuariosVip", flag.getUsuariosVip()));
         } catch (Exception exception) {
             throw new IllegalStateException("Não foi possível registrar o estado da feature flag", exception);
         }

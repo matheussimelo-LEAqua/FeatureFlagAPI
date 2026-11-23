@@ -13,6 +13,10 @@ public record HistoricoAlteracaoResponse(
         @Schema(description = "Data e hora da alteração", example = "2026-11-22T12:00:00Z") Instant criadoEm
 ) {
     public static HistoricoAlteracaoResponse from(HistoricoAlteracao historico) {
-        return new HistoricoAlteracaoResponse(historico.getId(), historico.getEstadoAntes(), historico.getEstadoDepois(), historico.getCriadoEm());
+        return new HistoricoAlteracaoResponse(
+                historico.getId(),
+                historico.getEstadoAntes(),
+                historico.getEstadoDepois(),
+                historico.getCriadoEm());
     }
 }
