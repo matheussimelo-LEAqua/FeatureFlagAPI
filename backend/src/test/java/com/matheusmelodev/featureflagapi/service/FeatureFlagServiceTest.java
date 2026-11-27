@@ -54,7 +54,7 @@ class FeatureFlagServiceTest {
 
     @BeforeEach
     void configurar() {
-        request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of("vip-1"));
+        request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of("vip-1"), "Descrição da flag");
     }
 
     @Test
@@ -100,7 +100,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve listar flags convertidas para response")
     void deveListarFlags() {
         // ARRANGE
-        when(featureFlagRepository.findAll()).thenReturn(List.of(new FeatureFlag("flag-a", true, 100, Set.of())));
+        when(featureFlagRepository.findAll()).thenReturn(List.of(new FeatureFlag("flag-a", true, 100, Set.of(), "Descrição da flag")));
 
         // ACT
         var resposta = service.listar();
@@ -114,7 +114,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve buscar flag existente pela chave")
     void deveBuscarFlagPorChave() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 50, Set.of("vip-1"));
+        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 50, Set.of("vip-1"), "Descrição da flag");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
 
         // ACT
@@ -146,7 +146,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve atualizar a flag e registrar estados antes e depois")
     void deveAtualizarERegistrarHistorico() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", false, 10, Set.of());
+        FeatureFlag flag = new FeatureFlag("novo-checkout", false, 10, Set.of(), "Descrição da flag");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
         when(objectMapper.writeValueAsString(any())).thenReturn("estado-antes", "estado-depois");
 
@@ -182,7 +182,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve lançar conflito quando chave da URL e do corpo divergem")
     void deveLancar409ParaChavesDivergentes() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("chave-url", true, 10, Set.of());
+        FeatureFlag flag = new FeatureFlag("chave-url", true, 10, Set.of(), "Descrição da flag");
         when(featureFlagRepository.findByChave("chave-url")).thenReturn(Optional.of(flag));
 
         // ACT
@@ -200,7 +200,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve alterar ativação e registrar histórico")
     void deveAlterarAtivacaoERegistrarHistorico() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of());
+        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of(), "Descrição da flag");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
         when(objectMapper.writeValueAsString(any())).thenReturn("estado-antes", "estado-depois");
 
@@ -232,7 +232,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve excluir o histórico antes de remover a flag")
     void deveRemoverHistoricoAntesDaFlag() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of());
+        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of(), "Descrição da flag");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
 
         // ACT
@@ -265,7 +265,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve avaliar a flag delegando o cálculo ao avaliador")
     void deveAvaliarFlagDelegandoAoAvaliador() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 0, Set.of("vip-1"));
+        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 0, Set.of("vip-1"), "Descrição da flag");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
 
         // ACT
@@ -298,7 +298,7 @@ class FeatureFlagServiceTest {
     @DisplayName("Deve retornar o histórico de alterações da flag")
     void deveRetornarHistoricoOrdenadoDaFlag() {
         // ARRANGE
-        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of());
+        FeatureFlag flag = new FeatureFlag("novo-checkout", true, 25, Set.of(), "Descrição da flag");
         HistoricoAlteracao registro = new HistoricoAlteracao(flag, null, "estado-inicial");
         when(featureFlagRepository.findByChave("novo-checkout")).thenReturn(Optional.of(flag));
         when(historicoRepository.findByFeatureFlagOrderByCriadoEmDesc(flag)).thenReturn(List.of(registro));

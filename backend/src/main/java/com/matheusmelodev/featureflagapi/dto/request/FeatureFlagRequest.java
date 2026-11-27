@@ -29,9 +29,15 @@ public record FeatureFlagRequest(
         Integer percentualRollout,
 
         @Schema(description = "Identificadores dos usuários com acesso VIP", example = "[\"usuario-123\", \"usuario-456\"]")
-        Set<@NotBlank @Size(max = 150) String> usuariosVip
+        Set<@NotBlank @Size(max = 150) String> usuariosVip,
+
+        @Schema(description = "Descrição da flag", example = "Flag para modo escuro da interface")
+        @Size(max = 150)
+        String descricao
 ) {
     public Set<String> usuariosVipOrEmpty() {
         return usuariosVip == null ? Collections.emptySet() : usuariosVip;
+        //Trade-off Collections.empytSet gasta 0 memória, já existe na JVM. new HashSet aloca um objt novo na RAM.
+        //Também é imutável, o dado entra sem poder de .add(), .remove e só quando recebe o atualizar() na entity o hibernate gerencia.
     }
 }

@@ -16,7 +16,9 @@ public record FeatureFlagResponse(
         @Schema(description = "Percentual de rollout", example = "25")
         int percentualRollout,
         @Schema(description = "Usuários com acesso VIP", example = "[\"usuario-123\"]")
-        Set<String> usuariosVip
+        Set<String> usuariosVip,
+        @Schema(description = "Descrição da flag", example = "Modo escuro da interface")
+        String descricao
 ) {
     public static FeatureFlagResponse from(FeatureFlag flag) {
         return new FeatureFlagResponse(
@@ -24,6 +26,11 @@ public record FeatureFlagResponse(
                 flag.getChave(),
                 flag.isAtiva(),
                 flag.getPercentualRollout(),
-                Set.copyOf(flag.getUsuariosVip()));
+                Set.copyOf(flag.getUsuariosVip()),
+                flag.getDescricao());
     }
 }
+/**
+ * O uso de métodos nos DTO's são para simplificar o service a partir do momento que esse DTO é chamado várias vezes.
+ * set.copyof segue basicamente a ideia de transformar aquel atributo num pdf, ou seja, imutável apenas para leitura.
+ */

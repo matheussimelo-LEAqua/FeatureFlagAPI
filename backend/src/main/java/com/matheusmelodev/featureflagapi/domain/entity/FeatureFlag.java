@@ -36,26 +36,41 @@ public class FeatureFlag {
 
     @Column(nullable = false)
     private int percentualRollout;
-
-    @ElementCollection(fetch = FetchType.EAGER)
+    //Cria uma tabela auxiliar para guardar os valores (string) ligados á flag.
+    @ElementCollection(fetch = FetchType.EAGER) //Trade-off de LAZY
     @CollectionTable(name = "feature_flag_usuarios_vip", joinColumns = @JoinColumn(name = "feature_flag_id"))
     @Column(name = "usuario_id", nullable = false, length = 150)
-    private Set<String> usuariosVip = new HashSet<>();
+    private Set<String> usuariosVip = new HashSet<>(); //Set<> trade-off de list. Ele impede duplicatas automaticamente.
 
-    public FeatureFlag(String chave, boolean ativa, int percentualRollout, Set<String> usuariosVip) {
+    @Column(nullable = true ,length = 150)
+    private String descricao;
+
+    public FeatureFlag(String chave, boolean ativa, int percentualRollout, Set<String> usuariosVip, String descricao) {
         this.chave = chave;
         this.ativa = ativa;
         this.percentualRollout = percentualRollout;
-        this.usuariosVip = usuariosVip == null ? new HashSet<>() : new HashSet<>(usuariosVip);
+        this.usuariosVip = ajustarUsuarioVip(usuariosVip);
+        this.descricao = normalizarDescricao(descricao);
     }
 
-    public void atualizar(boolean ativa, int percentualRollout, Set<String> usuariosVip) {
+    public void atualizar(boolean ativa, int percentualRollout, Set<String> usuariosVip, String descricao) {
         this.ativa = ativa;
         this.percentualRollout = percentualRollout;
-        this.usuariosVip = usuariosVip == null ? new HashSet<>() : new HashSet<>(usuariosVip);
+        this.usuariosVip = ajustarUsuarioVip(usuariosVip);
+        this.descricao = normalizarDescricao(descricao);
     }
 
     public void alterarAtivacao(boolean ativa) {
         this.ativa = ativa;
+    }
+
+    //Apenas para reutilização
+
+    private String normalizarDescricao(String descricao){
+        return  (descricao == null || descricao.isBlank()) ? null : descricao.trim();
+    }
+
+    private Set<String> ajustarUsuarioVip(Set<String> usuariosVip){
+        return usuariosVip == null ? new HashSet<>() : new HashSet<>(usuariosVip);
     }
 }

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,7 +34,7 @@ public class FeatureFlagService {
         if (featureFlagRepository.existsByChave(request.chave())) {
             throw new ConflitoDeDadosException("Já existe uma feature flag com a chave: " + request.chave());
         }
-        FeatureFlag flag = new FeatureFlag(request.chave(), request.ativa(), request.percentualRollout(), request.usuariosVipOrEmpty());
+        FeatureFlag flag = new FeatureFlag(request.chave(), request.ativa(), request.percentualRollout(), request.usuariosVipOrEmpty(), request.descricao());
         featureFlagRepository.save(flag);
         registrar(flag, null);
         return FeatureFlagResponse.from(flag);
@@ -41,11 +42,15 @@ public class FeatureFlagService {
 
     @Transactional(readOnly = true)
     public List<FeatureFlagResponse> listar() {
-        return featureFlagRepository.findAll().stream().map(FeatureFlagResponse::from).toList();
+        return featureFlagRepository.findAll()
+                .stream()
+                .map(FeatureFlagResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public FeatureFlagResponse buscar(String chave) { return FeatureFlagResponse.from(buscarEntidade(chave)); }
+    public FeatureFlagResponse buscar(String chave) {
+        return FeatureFlagResponse.from(buscarEntidade(chave)); }
 
     @Transactional
     public FeatureFlagResponse atualizar(String chave, FeatureFlagRequest request) {
@@ -54,7 +59,7 @@ public class FeatureFlagService {
             throw new ConflitoDeDadosException("A chave do corpo deve ser igual à chave da URL");
         }
         String antes = serializar(flag);
-        flag.atualizar(request.ativa(), request.percentualRollout(), request.usuariosVipOrEmpty());
+        flag.atualizar(request.ativa(), request.percentualRollout(), request.usuariosVipOrEmpty(), request.descricao());
         registrar(flag, antes);
         return FeatureFlagResponse.from(flag);
     }
@@ -99,11 +104,14 @@ public class FeatureFlagService {
 
     private String serializar(FeatureFlag flag) {
         try {
-            return objectMapper.writeValueAsString(Map.of(
-                    "chave", flag.getChave(),
-                    "ativa", flag.isAtiva(),
-                    "percentualRollout", flag.getPercentualRollout(),
-                    "usuariosVip", flag.getUsuariosVip()));
+            Map<String, Object> estado = new LinkedHashMap<>();
+            estado.put("chave", flag.getChave());
+            estado.put("ativa", flag.isAtiva());
+            estado.put("percentualRollout", flag.getPercentualRollout());
+            estado.put("usuariosVip", flag.getUsuariosVip());
+            estado.put("descricao", flag.getDescricao());
+
+            return objectMapper.writeValueAsString(estado);
         } catch (Exception exception) {
             throw new IllegalStateException("Não foi possível registrar o estado da feature flag", exception);
         }

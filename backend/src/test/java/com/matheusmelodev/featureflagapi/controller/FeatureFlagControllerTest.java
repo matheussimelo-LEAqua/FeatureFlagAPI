@@ -60,8 +60,8 @@ class FeatureFlagControllerTest {
     void deveCriarComLocation() throws Exception {
         // ARRANGE
         UUID id = UUID.randomUUID();
-        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of("vip-1"));
-        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 25, Set.of("vip-1"));
+        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of("vip-1"), "Descrição da flag");
+        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 25, Set.of("vip-1"), "Descrição da flag");
         when(service.criar(any(FeatureFlagRequest.class))).thenReturn(response);
 
         // ACT
@@ -124,7 +124,7 @@ class FeatureFlagControllerTest {
     @DisplayName("Deve traduzir chave duplicada ao criar para 409")
     void deveTratar409() throws Exception {
         // ARRANGE
-        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of());
+        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 25, Set.of(), "Descrição da flag");
         when(service.criar(any(FeatureFlagRequest.class)))
                 .thenThrow(new ConflitoDeDadosException("Já existe uma feature flag com a chave: novo-checkout"));
 
@@ -145,7 +145,7 @@ class FeatureFlagControllerTest {
     void deveListarComSucesso() throws Exception {
         // ARRANGE
         when(service.listar()).thenReturn(List.of(
-                new FeatureFlagResponse(null, "novo-checkout", true, 100, Set.of())));
+                new FeatureFlagResponse(null, "novo-checkout", true, 100, Set.of(), "Descrição da flag")));
 
         // ACT
         ResultActions resultado = mockMvc.perform(get("/api/feature-flags"));
@@ -161,7 +161,7 @@ class FeatureFlagControllerTest {
     void deveBuscarPorChaveComSucesso() throws Exception {
         // ARRANGE
         UUID id = UUID.randomUUID();
-        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 50, Set.of("vip-1"));
+        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 50, Set.of("vip-1"), "Descrição da flag");
         when(service.buscar("novo-checkout")).thenReturn(response);
 
         // ACT
@@ -198,8 +198,8 @@ class FeatureFlagControllerTest {
     void deveAtualizarComSucesso() throws Exception {
         // ARRANGE
         UUID id = UUID.randomUUID();
-        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 75, Set.of("vip-1"));
-        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 75, Set.of("vip-1"));
+        FeatureFlagRequest request = new FeatureFlagRequest("novo-checkout", true, 75, Set.of("vip-1"), "Descrição da flag");
+        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", true, 75, Set.of("vip-1"), "Descrição da flag");
         when(service.atualizar(eq("novo-checkout"), eq(request))).thenReturn(response);
 
         // ACT
@@ -240,7 +240,7 @@ class FeatureFlagControllerTest {
     @DisplayName("Deve retornar 404 ao atualizar flag inexistente")
     void deveRetornar404AoAtualizarFlagInexistente() throws Exception {
         // ARRANGE
-        FeatureFlagRequest request = new FeatureFlagRequest("inexistente", true, 50, Set.of());
+        FeatureFlagRequest request = new FeatureFlagRequest("inexistente", true, 50, Set.of(), "Descrição da flag");
         when(service.atualizar(eq("inexistente"), eq(request)))
                 .thenThrow(new RecursoNaoEncontradoException("Feature flag não encontrada: inexistente"));
 
@@ -260,7 +260,7 @@ class FeatureFlagControllerTest {
     @DisplayName("Deve retornar 409 ao atualizar com chave incompatível")
     void deveRetornar409AoAtualizarComChaveIncompativel() throws Exception {
         // ARRANGE
-        FeatureFlagRequest request = new FeatureFlagRequest("outra-chave", true, 50, Set.of());
+        FeatureFlagRequest request = new FeatureFlagRequest("outra-chave", true, 50, Set.of(), "Descrição da flag");
         when(service.atualizar(eq("novo-checkout"), eq(request)))
                 .thenThrow(new ConflitoDeDadosException("A chave do corpo deve ser igual à chave da URL"));
 
@@ -282,7 +282,7 @@ class FeatureFlagControllerTest {
         // ARRANGE
         UUID id = UUID.randomUUID();
         AtivacaoRequest request = new AtivacaoRequest(false);
-        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", false, 25, Set.of());
+        FeatureFlagResponse response = new FeatureFlagResponse(id, "novo-checkout", false, 25, Set.of(), "Descrição da flag");
         when(service.alterarAtivacao(eq("novo-checkout"), eq(request))).thenReturn(response);
 
         // ACT
