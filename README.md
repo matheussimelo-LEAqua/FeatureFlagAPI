@@ -6,7 +6,7 @@ O projeto permite ativar ou desativar funcionalidades em tempo de execução sem
 
 ## Demonstração
 
-<!-- Substitua esta linha arrastando o arquivo .mp4 diretamente no editor do README no GitHub -->
+https://github.com/user-attachments/assets/6af58d96-a016-46cd-9fbb-463dfdbe3079
 
 <!-- URL pública da aplicação: será adicionada após o deploy -->
 
@@ -125,4 +125,4 @@ A versão `1.0` foi modelada como uma ferramenta single-tenant voltada para demo
 
 Próximas entregas planejadas:
 * **v1.1:** containerização com `Dockerfile` e `docker-compose.yml` (PostgreSQL, backend e frontend) e deploy em ambiente público de demonstração.
-* **v2.0:** implementação de autenticação com Spring Security, JWT, API Key e isolamento multi-tenant.
+* **v2.0 (evolução para produção):** camada de segurança com Spring Security e JWT para o painel administrativo, validação por API Key nas consultas de avaliação e isolamento multi-tenant. Essas camadas ficaram fora do escopo atual de forma intencional, pois representam requisitos específicos de um ambiente produtivo real e não do núcleo de avaliação de flags.
