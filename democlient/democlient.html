@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Delivery — Cliente da FlagControl API</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #68707c;
+      --border: #dce1e7;
+      --accent: #ea1d2c;
+    }
+    body.dark {
+      --bg: #111317;
+      --card: #1b1f26;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2d333d;
+      --accent: #ff4b58;
+    }
+    * { box-sizing: border-box; font-family: Inter, system-ui, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      transition: background 0.3s ease, border-color 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .brand { font-weight: 800; font-size: 20px; color: var(--accent); }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .controls { display: grid; gap: 10px; margin-bottom: 18px; }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: monospace;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .mock-feed {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-bottom: 16px;
+    }
+    .item {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .debug {
+      font-family: monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .debug strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="top">
+      <div class="brand">MiniDelivery</div>
+      <span class="badge" id="themeBadge">Tema Claro</span>
+    </div>
+
+    <div class="controls">
+      <div>
+        <label>Chave da Flag</label>
+        <input id="flagKey" value="dark-theme-ifood" />
+      </div>
+      <div>
+        <label>Usuário logado neste app</label>
+        <input id="userId" value="usuario-123" />
+      </div>
+      <div class="row">
+        <button id="btnCheck">Consultar API agora</button>
+        <label class="live">
+          <input type="checkbox" id="liveToggle" checked />
+          Tempo real
+        </label>
+      </div>
+    </div>
+
+    <section class="mock-feed">
+      <div class="item"><span>Hambúrguer Artesanal</span><strong>R$ 34,90</strong></div>
+      <div class="item"><span>Açaí 500ml</span><strong>R$ 22,00</strong></div>
+    </section>
+
+    <div class="debug" id="debugBox">Aguardando primeira avaliação...</div>
+  </main>
+
+  <script>
+    const flagInput = document.getElementById('flagKey');
+    const userInput = document.getElementById('userId');
+    const btnCheck = document.getElementById('btnCheck');
+    const liveToggle = document.getElementById('liveToggle');
+    const themeBadge = document.getElementById('themeBadge');
+    const debugBox = document.getElementById('debugBox');
+
+    async function avaliarFlag() {
+      const chave = flagInput.value.trim();
+      const usuarioId = userInput.value.trim();
+      if (!chave || !usuarioId) return;
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 1200);
+
+      try {
+        const url = `http://localhost:8080/api/feature-flags/${encodeURIComponent(chave)}/avaliacoes?usuarioId=${encodeURIComponent(usuarioId)}`;
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        aplicarTema(Boolean(data.habilitada));
+        debugBox.innerHTML = `
+          <div>habilitada: <strong>${data.habilitada}</strong></div>
+          <div>motivo: <strong>${data.motivo}</strong></div>
+          <div>bucket: <strong>${data.bucket ?? 'null'}</strong></div>
+          <div>atualizado: ${new Date().toLocaleTimeString()}</div>
+        `;
+      } catch (err) {
+        // Fail-safe: se a API cair ou der erro, mantém o tema claro sem quebrar o app
+        aplicarTema(false);
+        debugBox.innerHTML = `
+          <div><strong>FAIL-SAFE ATIVADO</strong> (${err.message})</div>
+          <div>App seguiu funcionando no tema claro padrão.</div>
+        `;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function aplicarTema(escuro) {
+      document.body.classList.toggle('dark', escuro);
+      themeBadge.textContent = escuro ? 'Tema Escuro (Flag ON)' : 'Tema Claro (Flag OFF)';
+    }
+
+    btnCheck.addEventListener('click', avaliarFlag);
+    flagInput.addEventListener('change', avaliarFlag);
+    userInput.addEventListener('change', avaliarFlag);
+
+    avaliarFlag();
+    setInterval(() => {
+      if (liveToggle.checked) avaliarFlag();
+    }, 1500);
+  </script>
+</body>
+</html>
