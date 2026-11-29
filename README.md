@@ -124,5 +124,5 @@ Acesse `http://localhost:5500/democlient.html` lado a lado com o painel para aco
 A versão `1.0` foi modelada como uma ferramenta single-tenant voltada para demonstração técnica e execução local. Para uso real em ambiente de produção, é necessária a adição de uma camada de segurança com Spring Security, autenticação JWT para controle de acesso no painel administrativo e validação por API Key nas requisições ao endpoint de avaliação.
 
 Próximas entregas planejadas:
-* **v1.1:** containerização com `Dockerfile` e `docker-compose.yml` (PostgreSQL, backend e frontend) e deploy em ambiente público de demonstração.
+* **v1.1:** containerização com `backend/Dockerfile` e `docker-compose.yml` (PostgreSQL, backend e frontend) e deploy em ambiente público de demonstração.
 * **v2.0 (evolução para produção):** camada de segurança com Spring Security e JWT para o painel administrativo, validação por API Key nas consultas de avaliação e isolamento multi-tenant. Essas camadas ficaram fora do escopo atual de forma intencional, pois representam requisitos específicos de um ambiente produtivo real e não do núcleo de avaliação de flags.
