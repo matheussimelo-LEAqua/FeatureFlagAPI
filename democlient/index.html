@@ -156,10 +156,10 @@
       if (!chave || !usuarioId) return;
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 1200);
+      const timeout = setTimeout(() => controller.abort(), 5000);
 
       try {
-        const url = `http://localhost:8080/api/feature-flags/${encodeURIComponent(chave)}/avaliacoes?usuarioId=${encodeURIComponent(usuarioId)}`;
+        const url = `https://featureflagapi.onrender.com/api/feature-flags/${encodeURIComponent(chave)}/avaliacoes?usuarioId=${encodeURIComponent(usuarioId)}`;
         const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();

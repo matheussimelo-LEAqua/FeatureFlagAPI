@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8080/api/feature-flags',
+  production: true,
+  apiUrl: 'https://featureflagapi.onrender.com/api',
 };
